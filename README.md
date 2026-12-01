@@ -5,10 +5,9 @@ body text. It compares sparse bag-of-words and TF-IDF representations with sciki
 classifiers on the ISOT Fake News corpus. The task is to predict the dataset's
 `fake` and `real` labels, which reflect how its sources were collected.
 
-**98.41% test accuracy** with TF-IDF and a linear SVM on 7,696 deduplicated
-articles. The original course notebook recorded **95.4%** with TF-IDF and an RBF
-SVM on 1,000 articles under its historical protocol. See the complete
-[evaluation and original experiments](results/README.md).
+The original course project achieved **95.4% test accuracy** with TF-IDF and an
+RBF SVM on a test split of 1,000 articles. The saved notebook and final
+presentation report the same score. [Original evaluation results](results/README.md)
 
 ## Research question
 
@@ -18,7 +17,7 @@ split, a majority-class baseline, and reproducible preprocessing. The
 [dataset documentation](docs/dataset.md) explains source bias and the scope of
 the benchmark.
 
-## Architecture
+## Local pipeline architecture
 
 ~~~mermaid
 flowchart TD
@@ -53,7 +52,7 @@ On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.p
 Use `python -m fake_news` if you prefer the module entry point.
 
 Get `True.csv` and `Fake.csv` from the linked source and place them in `data/`.
-The [dataset setup](data/README.md) provides the files' expected schema and checksums.
+The [dataset setup](data/README.md) provides the download and expected schema.
 
 ~~~bash
 fake-news analyze --data-dir data --report runs/corpus-profile.json
@@ -73,20 +72,14 @@ fake-news benchmark --data-dir data --seed 0 --sample-size 5000 --include-notebo
 
 Sampling happens after deduplication. The extended run compares more classifiers
 on a stratified subset to keep neighbor and kernel SVM costs manageable.
+The commands write their reports to the local `runs/` directory.
 
-## Evaluation
+## Original evaluation
 
-| Held-out ISOT test, 7,696 articles | Accuracy | Macro F1 |
-| --- | ---: | ---: |
-| Majority-class baseline | 55.07% | 0.3551 |
-| TF-IDF + linear SVM | **98.41%** | **0.9840** |
-
-![Validation macro F1 and the selected classifier's test confusion matrix](results/benchmark.png)
-
-The data come from an older, mainly political English-language corpus. Its two
-classes have different publishers and subject categories. This evaluation
-measures within-corpus generalization. The effect of unseen publishers and
-later time periods remains unmeasured.
+The original notebook compared KNN, Multinomial Naive Bayes, an RBF SVM, and a
+cosine-similarity experiment using bag-of-words and TF-IDF features. The
+results page gives the recorded scores alongside their notebook and slide
+references. [Original model comparison](results/README.md)
 
 ## Repository layout
 
@@ -96,8 +89,8 @@ later time periods remains unmeasured.
 | [`tests/`](tests/) | Automated data, model, and command tests using synthetic examples |
 | [`docs/`](docs/) | [Data provenance](docs/dataset.md) and [methodology](docs/methodology.md) |
 | [`data/`](data/) | Instructions for obtaining the external dataset |
-| [`results/`](results/) | Aggregate corpus profile, runnable benchmarks, original scores, and plots |
-| [`scripts/`](scripts/) | Plot regeneration |
+| [`results/`](results/) | Scores and source references from the original notebook and presentation |
+| [`scripts/`](scripts/) | Plotting utility for reports from local runs |
 | [`.github/workflows/`](.github/workflows/) | GitHub Actions checks for Python 3.11 and 3.12 |
 
 ## Development
@@ -105,8 +98,8 @@ later time periods remains unmeasured.
 Run the installed project tests locally with `python -m unittest discover -s tests -v`.
 Use `develop` for integration and open feature or documentation pull requests
 against it. Promote checked changes from `develop` to the stable `main` branch.
-The [reproduction guide](docs/methodology.md) gives the split, feature, and
-model-selection settings and the commands for regenerating the result figure.
+The [methodology](docs/methodology.md) documents the original experiment and
+the settings for running the Python pipeline locally.
 
 ## Credits
 

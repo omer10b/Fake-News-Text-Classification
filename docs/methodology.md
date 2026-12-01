@@ -1,6 +1,23 @@
 # Methodology and reproducibility
 
-## Corpus preparation
+## Original notebook
+
+The original notebook normalizes dates, filters short articles, and processes
+article bodies with lowercasing, punctuation and stop-word removal, dictionary
+filtering, and Porter stemming. It applies bag-of-words and TF-IDF to the first
+5,000 prepared rows. The model cells use an 80/20 train/test split with
+`random_state=0`. The saved outputs give the recorded model comparisons.
+[Original scores and source references](../results/README.md)
+
+The feature extractors are fitted before the split in the original notebook.
+This lets test articles influence the vocabulary and IDF weights. The cosine
+experiment obtains labels from the unsplit table using positions from the
+training subset. The K-means cells compare cluster IDs directly to class
+labels, so their reported values are exploratory.
+
+## Local Python pipeline
+
+### Corpus preparation
 
 1. Read the two UTF-8 CSVs and derive the labels from the source filenames.
 2. Decode HTML entities, apply Unicode NFKC, remove recognized leading Reuters
@@ -16,7 +33,7 @@
 Title, publication date, and subject are inspection fields. The feature
 pipeline consumes only the cleaned body.
 
-## Features and classifiers
+### Features and classifiers
 
 | Component | Settings |
 | --- | --- |
@@ -34,11 +51,11 @@ validation data and evaluate it once on the untouched test partition. Save
 accuracy, balanced accuracy, macro F1, class precision and recall, counts, and
 a confusion matrix. The matrix order is `fake`, then `real`.
 
-## Reproduce the reports
+### Run and inspect locally
 
-Use the [recorded CSV inputs](../data/README.md) and pinned
-[requirements](../requirements.txt). The published run used Python 3.12.14
-and scikit-learn 1.8.0. The seed in both runs is `0`.
+Use the [dataset setup](../data/README.md) and pinned
+[requirements](../requirements.txt). These commands run the packaged
+implementation and write new reports and plots under `runs/`.
 
 ~~~bash
 fake-news analyze --data-dir data --report runs/corpus-profile.json
@@ -48,23 +65,7 @@ python -m pip install -e ".[plots]"
 python scripts/plot_benchmark.py runs/benchmark.json runs/benchmark.png
 ~~~
 
-The archived JSON reports record source checksums, software versions, split
-counts, and performance metrics. The extended run is a separate analysis on
-a smaller stratified sample. Its metrics should be interpreted with its own
-partition counts. [Evaluation reports](../results/README.md)
-
-## Original project evidence
-
-The supplied notebook contains the original exploratory analyses and saved
-model outputs. Two versions of the initial research deck had matching slide
-content and image assets. The project notes and decks informed the data
-profile and model comparison. This repository captures the relevant methods
-and aggregate results in text and JSON.
-
-The historical experiment took the first 5,000 prepared rows, fit feature
-extractors before splitting, and evaluated on a random 80/20 split with seed
-0. Identical bodies could appear on both sides. Its cosine experiment indexed
-labels from the unsplit table using positions from the training subset. In
-the refactor, the nearest-neighbor classifier returns the selected training
-row's label. The original K-means cells compared cluster IDs directly to
-labels, so those outputs are exploratory. [Historical scores](../results/README.md#original-notebook)
+The benchmark report records the input hashes, software versions, split counts,
+and evaluation metrics for that run. The nearest-neighbor pipeline returns the
+label of the selected training example. Published results are transcribed from
+the saved notebook and presentation. [Original evaluation](../results/README.md)
